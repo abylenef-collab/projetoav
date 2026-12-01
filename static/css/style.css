@@ -288,3 +288,170 @@ body.saindo .container {
         transition: none;
     }
 }
+
+/* Fundo degradê inspirado nas referências (Modo Claro) */
+body.ubs-auth-bg {
+    background: linear-gradient(135deg, #0d6efd 0%, #19b5a5 50%, #20c997 100%);
+    min-height: 100vh;
+}
+
+/* Ajuste do fundo quando o tema escuro estiver ativo */
+[data-bs-theme="dark"] body.ubs-auth-bg {
+    background: linear-gradient(135deg, #071936 0%, #0b3b36 100%);
+}
+
+/* Card principal */
+.ubs-card {
+    background-color: var(--bs-body-bg);
+    border-radius: 1.25rem;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+
+/* Barra superior decorativa (como na 1ª imagem) */
+.ubs-top-bar {
+    height: 6px;
+    background: linear-gradient(90deg, #0d6efd, #20c997);
+}
+
+/* Título com detalhes laterais (como na 2ª imagem) */
+.ubs-title {
+    color: #0ea5a4;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Campos de formulário suaves (como na 1ª imagem) */
+.ubs-card .form-control,
+.ubs-card .input-group-text {
+    background-color: #eef4fb;
+    border: 1px solid transparent;
+    padding: 0.65rem 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.ubs-card .form-control:focus {
+    background-color: #ffffff;
+    border-color: #20c997;
+    box-shadow: 0 0 0 0.25rem rgba(32, 201, 151, 0.2);
+}
+
+/* Mantém os inputs legíveis no Modo Escuro */
+[data-bs-theme="dark"] .ubs-card .form-control,
+[data-bs-theme="dark"] .ubs-card .input-group-text {
+    background-color: #2b3035;
+    border-color: #373b3e;
+}
+
+[data-bs-theme="dark"] .ubs-card .form-control:focus {
+    background-color: #212529;
+    border-color: #20c997;
+}
+
+/* Botão principal em degradê (como na 2ª imagem) */
+.btn-ubs-gradient {
+    background: linear-gradient(90deg, #0d6efd 0%, #17b897 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-ubs-gradient:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(13, 110, 253, 0.35);
+}
+
+/* Texto do rodapé sobre o fundo colorido */
+.ubs-footer-text {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Container principal da tela de Login (duas colunas) */
+.ubs-login-wrapper {
+    max-width: 960px;
+    width: 100%;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    box-shadow: 0 20px 45px rgba(13, 110, 253, 0.15);
+}
+
+/* Painel ilustrado da direita (degradê azul e verde-água) */
+.ubs-login-banner {
+    background: linear-gradient(135deg, #0d6efd 0%, #0ea5a4 60%, #20c997 100%);
+    position: relative;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+/* Onda decorativa separando o formulário do painel azul (como na 1ª foto) */
+.ubs-login-banner::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    left: -38px;
+    width: 76px;
+    height: 120%;
+    background-color: var(--bs-body-bg);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+@media (max-width: 767.98px) {
+    .ubs-login-banner::before {
+        display: none;
+    }
+}
+
+/* Inputs modernos da tela de login */
+.ubs-login-input .form-control,
+.ubs-login-input .input-group-text {
+    background-color: #f1f6fc;
+    border: 1px solid #e2ebf5;
+    padding: 0.7rem 0.9rem;
+}
+
+.ubs-login-input .form-control:focus {
+    background-color: #ffffff;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+[data-bs-theme="dark"] .ubs-login-input .form-control,
+[data-bs-theme="dark"] .ubs-login-input .input-group-text {
+    background-color: #2b3035;
+    border-color: #373b3e;
+}
+
+/* Posicionamento elegante para o botão de tema */
+.tema-switch {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1030;
+}
+
+/* Efeito de foco limpo nos grupos de input */
+.input-group .form-control:focus {
+    box-shadow: none;
+    border-color: var(--bs-border-color);
+}
+
+.input-group:focus-within {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.2);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+/* Animação sutil no botão de entrar */
+.btn-primary {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+}
