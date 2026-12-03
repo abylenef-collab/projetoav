@@ -28,6 +28,49 @@ class CadastroForms(forms.Form):  # formulário da tela de criação de conta
     senha = forms.CharField(label='Senha', widget=forms.PasswordInput)
     confirmar_senha = forms.CharField(label='Confirmar senha', widget=forms.PasswordInput)
 
+from django import forms
+from django.utils import timezone
+from .models import Consulta
+
+
+class AgendamentoForm(forms.ModelForm):
+
+    data_hora = forms.DateTimeField(
+        label='Data e horário da consulta',
+        input_formats=['%Y-%m-%dT%H:%M'],
+        widget=forms.DateTimeInput(
+            attrs={
+                'type': 'datetime-local',
+                'class': 'form-control'
+            },
+            format='%Y-%m-%dT%H:%M'
+        )
+    )
+
+    motivo = forms.CharField(
+        label='Motivo da consulta',
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Descreva o motivo da consulta'
+        })
+    )
+
+    class Meta:
+        model = Consulta
+        fields = ['data_hora', 'motivo']
+
+    def clean_data_hora(self):
+        data = self.cleaned_data['data_hora']
+
+        if data <= timezone.now():
+            raise forms.ValidationError(
+                'Escolha uma data e horário futuros.'
+            )
+
+        return data
+
+
     PLACEHOLDERS = {
         'nome': 'Digite seu nome completo',
         'email': 'Digite seu e-mail',

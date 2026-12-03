@@ -152,5 +152,39 @@
                             {% for error in form.confirmar_senha.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                         </div>
                     </div>
+                    <!-- Mostrar/Ocultar senha -->
+<script>
+    function toggleSenha(id, botao) {
+        const input = document.getElementById(id);
+        const icone = botao.querySelector('i');
 
-                    <!-- BOTÕES DE AÇÃO -->
+        if (!input || !icone) return;
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icone.classList.remove('bi-eye');
+            icone.classList.add('bi-eye-slash');
+            botao.setAttribute('aria-label', 'Ocultar senha');
+        } else {
+            input.type = 'password';
+            icone.classList.remove('bi-eye-slash');
+            icone.classList.add('bi-eye');
+            botao.setAttribute('aria-label', 'Mostrar senha');
+        }
+    }
+</script>
+
+    <!-- BOTÕES DE AÇÃO -->
+<div class="d-grid gap-2 mt-4">
+
+    <button type="submit" class="btn btn-primary btn-lg">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        Concluir cadastro
+    </button>
+
+    <a href="{% url 'login' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>
+        Voltar para a área de login
+    </a>
+
+</div>

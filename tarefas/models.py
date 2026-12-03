@@ -50,3 +50,30 @@ class Perfil(models.Model):
 
     def __str__(self):
         return self.usuario.first_name or self.usuario.username
+    
+
+class Consulta(models.Model):
+
+    STATUS = [
+        ('A', 'Agendada'),
+        ('C', 'Cancelada'),
+    ]
+
+    paciente = models.ForeignKey(
+        Perfil,
+        on_delete=models.CASCADE,
+        related_name='consultas'
+    )
+
+    data_hora = models.DateTimeField()
+    motivo = models.TextField()
+    status = models.CharField(
+        max_length=1,
+        choices=STATUS,
+        default='A'
+    )
+
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.paciente} - {self.data_hora}'
