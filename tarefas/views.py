@@ -1,56 +1,61 @@
-from django.shortcuts import render, redirect
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.shortcuts import render, redirect, get_object_or_404
-from .forms import CadastroForms
-from .models import Perfil
-from .models import Perfil, Consulta
+
 from .forms import CadastroForms, AgendamentoForm
-
-
-
-# Dados temporários
-
+from .models import Perfil, Consulta
 
 
 def index(request):
     return redirect('login')
 
 
+# LOGIN
 def login(request):
-    # quem já está logado não precisa ver a tela de login
+
     if request.user.is_authenticated:
-       return redirect('area_paciente')
+        return redirect('area_paciente')
 
     if request.method == 'POST':
+
         email = request.POST.get('email', '').strip().lower()
         senha = request.POST.get('password', '')
 
-        # confere e-mail e senha no banco (o e-mail é o username)
-        usuario = authenticate(request, username=email, password=senha)
+        usuario = authenticate(
+            request,
+            username=email,
+            password=senha
+        )
 
         if usuario is not None:
+
             auth_login(request, usuario)
-            # sem "Lembrar de mim": a sessão acaba ao fechar o navegador
+
             if not request.POST.get('lembrar'):
                 request.session.set_expiry(0)
-            return redirect('listar_pacientes')
+
+            # DIRECIONA PARA A ÁREA DO PACIENTE
+            return redirect('area_paciente')
 
         messages.error(request, 'E-mail ou senha incorretos.')
 
     return render(request, 'tarefas/tarefas.html')
 
 
+# LOGOUT
 def logout(request):
     auth_logout(request)
     return redirect('login')
 
 
+# LISTAR PACIENTES
 @login_required
 def listar_pacientes(request):
+
     pacientes = Perfil.objects.select_related('usuario').all()
 
     return render(
@@ -59,17 +64,23 @@ def listar_pacientes(request):
         {'pacientes': pacientes}
     )
 
+
+# CADASTRO
 def cadastro(request):
+
     if request.user.is_authenticated:
-        return redirect('listar_pacientes')
+        return redirect('area_paciente')
 
     if request.method == 'POST':
+
         form = CadastroForms(request.POST)
 
         if form.is_valid():
+
             dados = form.cleaned_data
 
             try:
+
                 with transaction.atomic():
 
                     usuario = User.objects.create_user(
@@ -91,19 +102,19 @@ def cadastro(request):
                         cidade=dados['cidade'],
                     )
 
-                # Autentica automaticamente o novo usuário
+                # AUTENTICA O USUÁRIO
                 auth_login(request, usuario)
 
-                # Notificação de sucesso
                 messages.success(
                     request,
                     'Cadastro realizado com sucesso! Bem-vindo à UBS Web.'
                 )
 
-                # Redireciona para a lista de pacientes
-                return redirect('listar_pacientes')
+                # DIRECIONA PARA A ÁREA DO PACIENTE
+                return redirect('area_paciente')
 
             except Exception:
+
                 messages.error(
                     request,
                     'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.'
@@ -118,8 +129,11 @@ def cadastro(request):
         {'form': form}
     )
 
+
+# ÁREA DO PACIENTE
 @login_required
 def area_paciente(request):
+
     perfil = get_object_or_404(
         Perfil,
         usuario=request.user
@@ -139,17 +153,21 @@ def area_paciente(request):
     )
 
 
+# AGENDAR CONSULTA
 @login_required
 def agendar_consulta(request):
+
     perfil = get_object_or_404(
         Perfil,
         usuario=request.user
     )
 
     if request.method == 'POST':
+
         form = AgendamentoForm(request.POST)
 
         if form.is_valid():
+
             consulta = form.save(commit=False)
             consulta.paciente = perfil
             consulta.save()
@@ -171,8 +189,10 @@ def agendar_consulta(request):
     )
 
 
+# CANCELAR CONSULTA
 @login_required
 def cancelar_consulta(request, consulta_id):
+
     perfil = get_object_or_404(
         Perfil,
         usuario=request.user
@@ -187,14 +207,16 @@ def cancelar_consulta(request, consulta_id):
     if request.method == 'POST':
 
         if consulta.status == 'A':
+
             consulta.status = 'C'
-            consulta.save(update_fields=['status'])
+
+            consulta.save(
+                update_fields=['status']
+            )
 
             messages.success(
                 request,
                 'Consulta cancelada com sucesso!'
             )
-
-        return redirect('area_paciente')
 
     return redirect('area_paciente')

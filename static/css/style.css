@@ -455,3 +455,53 @@ body.ubs-auth-bg {
 .btn-primary:hover {
     transform: translateY(-1px);
 }
+
+/* ===== CORREÇÃO DOS CAMPOS DE CADASTRO ===== */
+
+.card-container {
+    width: 100%;
+    max-width: 680px;
+    margin: 40px auto;
+}
+
+.card-container .row > * {
+    min-width: 0;
+}
+
+.card-container .form-control,
+.card-container select,
+.card-container textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.card-container .input-group {
+    width: 100%;
+    flex-wrap: nowrap;
+}
+
+.card-container .input-group .form-control {
+    flex: 1 1 0%;
+    width: 1%;
+    min-width: 0;
+}
+
+.card-container .input-group-text {
+    flex-shrink: 0;
+}
+
+.card-container .form-label {
+    margin-bottom: 6px;
+}
+
+@media (max-width: 576px) {
+    .card-container {
+        margin: 20px auto;
+    }
+
+    .card-container .card-body {
+        padding: 20px !important;
+    }
+}
