@@ -15,7 +15,7 @@ def so_numeros(valor):
 
 
 # ==========================================
-# FORMULÁRIO DE CADASTRO
+# FORMULÁRIO DE CADASTRO DE PACIENTES
 # ==========================================
 
 class CadastroForms(forms.Form):
@@ -97,7 +97,6 @@ class CadastroForms(forms.Form):
         widget=forms.PasswordInput
     )
 
-    # Personalização dos campos
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -109,11 +108,6 @@ class CadastroForms(forms.Form):
                 campo.widget.attrs['placeholder'] = (
                     self.PLACEHOLDERS[chave]
                 )
-
-        # Classes adicionais
-        self.fields['data_nascimento'].widget.attrs.update({
-            'class': 'form-control'
-        })
 
     # Verifica e-mail duplicado
     def clean_email(self):
@@ -238,3 +232,34 @@ class AgendamentoForm(forms.ModelForm):
             )
 
         return data
+
+
+# ==========================================
+# FORMULÁRIO DE JUSTIFICATIVA DE CANCELAMENTO
+# ==========================================
+
+class CancelamentoConsultaForm(forms.Form):
+
+    justificativa_cancelamento = forms.CharField(
+        label='Justificativa do cancelamento',
+
+        min_length=10,
+        max_length=1000,
+
+        widget=forms.Textarea(
+            attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': (
+                    'Informe o motivo pelo qual '
+                    'a consulta não poderá ser realizada.'
+                )
+            }
+        ),
+
+        error_messages={
+            'required': 'A justificativa é obrigatória.',
+            'min_length': 'Explique melhor o motivo do cancelamento.',
+            'max_length': 'A justificativa deve ter no máximo 1000 caracteres.'
+        }
+    )

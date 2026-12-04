@@ -2,7 +2,8 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" data-bs-theme="light">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,8 @@
     <title>Área do Paciente - UBS Web</title>
 
     <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <script src="{% static 'js/tema.js' %}"></script>
 
     <style>
         * {
@@ -20,20 +22,56 @@
             font-family: Arial, sans-serif;
         }
 
-        body {
-            background: #f2f7f7;
-            color: #333;
+        :root {
+            --fundo: #eaf3fc;
+            --card: #ffffff;
+            --texto: #24364b;
+            --texto-secundario: #64748b;
+            --azul: #2879c7;
+            --azul-hover: #1d62a5;
+            --borda: #d4e3f2;
+            --sombra: rgba(25, 70, 120, 0.10);
+            --mensagem: #dff4e8;
+            --mensagem-texto: #176b3a;
         }
 
+        html[data-bs-theme="dark"] {
+            --fundo: #071c32;
+            --card: #202629;
+            --texto: #e5eaf0;
+            --texto-secundario: #a9b3bf;
+            --azul: #147ee5;
+            --azul-hover: #0968c4;
+            --borda: #39434c;
+            --sombra: rgba(0, 0, 0, 0.25);
+            --mensagem: #183c35;
+            --mensagem-texto: #a8e6c4;
+        }
+
+        body {
+            background: var(--fundo);
+            color: var(--texto);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+            opacity: 1;
+        }
+
+        body.saindo {
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        /* CABEÇALHO */
+
         header {
-            background: #168b80;
-            color: white;
-            padding: 18px 8%;
+            width: 100%;
+            padding: 18px 7%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
+            background: var(--card);
+            border-bottom: 1px solid var(--borda);
+            box-shadow: 0 3px 15px var(--sombra);
         }
 
         .logo {
@@ -46,142 +84,213 @@
             width: 55px;
             height: 55px;
             object-fit: contain;
-        }
-
-        header h1 {
-            font-size: 22px;
-        }
-
-        .btn-sair {
             background: white;
-            color: #168b80;
-            padding: 10px 18px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: bold;
+            padding: 4px;
+            border-radius: 5px;
         }
+
+        .logo h1 {
+            font-size: 23px;
+            color: var(--texto);
+        }
+
+        .botoes-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* BOTÃO DE TEMA */
+
+        #btn-tema {
+            width: 60px;
+            height: 36px;
+            border-radius: 30px;
+            border: 3px solid #e36a9a;
+            background: #ffffff;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        /* Bolinha do sol */
+
+        #btn-tema::after {
+            content: "☀";
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            left: 2px;
+            top: 2px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffb347, #ff7043);
+            color: white;
+            font-size: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        /* MODO ESCURO */
+
+        html[data-bs-theme="dark"] #btn-tema {
+            background: #102d50;
+            border-color: #08b9ed;
+        }
+
+        /* Bolinha da lua */
+
+        html[data-bs-theme="dark"] #btn-tema::after {
+            content: "☾";
+            left: 27px;
+            background: linear-gradient(135deg, #0878d8, #0754a5);
+            color: white;
+            box-shadow: 0 0 8px #1599e8;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
 
         main {
-            max-width: 1100px;
-            margin: 35px auto;
-            padding: 0 20px;
+            max-width: 1000px;
+            width: 90%;
+            margin: 45px auto;
         }
 
-        .boas-vindas {
+        .painel {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 35px;
             margin-bottom: 25px;
+            box-shadow: 0 8px 25px var(--sombra);
+            border: 1px solid var(--borda);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .painel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #147ee5, #20c997);
         }
 
         .boas-vindas h2 {
-            color: #168b80;
-            margin-bottom: 8px;
-        }
-
-        .acoes {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-            margin-bottom: 35px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
-        }
-
-        .card h3 {
-            color: #168b80;
+            color: var(--azul);
+            font-size: 27px;
             margin-bottom: 12px;
         }
 
-        .card p {
-            color: #666;
-            margin-bottom: 18px;
-            line-height: 1.5;
+        .boas-vindas p {
+            color: var(--texto-secundario);
+            line-height: 1.7;
         }
+
+        /* MENSAGENS */
+
+        .mensagem {
+            padding: 15px;
+            background: var(--mensagem);
+            color: var(--mensagem-texto);
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        /* CARTÕES DE AÇÃO */
+
+        .acoes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--borda);
+            padding: 28px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px var(--sombra);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card .icone {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: var(--azul);
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: var(--texto-secundario);
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        /* BOTÕES */
 
         .btn {
             display: inline-block;
-            background: #168b80;
+            background: var(--azul);
             color: white;
-            padding: 11px 17px;
-            border-radius: 7px;
             text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
             border: none;
-            cursor: pointer;
             font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
         .btn:hover {
-            background: #106e66;
+            background: var(--azul-hover);
+            color: white;
         }
 
-        .btn-cancelar {
-            background: #d9534f;
-        }
+        /* RESPONSIVIDADE */
 
-        .btn-cancelar:hover {
-            background: #b52b27;
-        }
+        @media (max-width: 650px) {
 
-        .consultas {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
-        }
-
-        .consultas h2 {
-            color: #168b80;
-            margin-bottom: 20px;
-        }
-
-        .consulta-item {
-            border: 1px solid #ddd;
-            border-radius: 9px;
-            padding: 18px;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .status {
-            font-weight: bold;
-            margin-top: 8px;
-        }
-
-        .agendada {
-            color: #168b80;
-        }
-
-        .cancelada {
-            color: #d9534f;
-        }
-
-        .mensagem {
-            padding: 12px;
-            background: #e1f4e9;
-            color: #176b3a;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .vazio {
-            color: #777;
-            padding: 15px 0;
-        }
-
-        @media (max-width: 600px) {
             header {
                 padding: 15px 5%;
             }
 
-            .consulta-item {
-                align-items: flex-start;
+            .logo h1 {
+                font-size: 19px;
+            }
+
+            .logo img {
+                width: 45px;
+                height: 45px;
+            }
+
+            main {
+                width: 92%;
+                margin: 25px auto;
+            }
+
+            .painel {
+                padding: 25px 20px;
+            }
+
+            .acoes {
+                grid-template-columns: 1fr;
+            }
+
+            .botoes-header {
+                gap: 8px;
             }
         }
     </style>
@@ -189,116 +298,92 @@
 
 <body>
 
-<header>
-    <div class="logo">
-        <img src="{% static 'img/logo.png' %}" alt="Logo UBS Web">
-        <h1>UBS Web</h1>
-    </div>
+    <header>
 
-    <a href="{% url 'logout' %}" class="btn-sair">Sair</a>
-</header>
-
-<main>
-
-    <section class="boas-vindas">
-        <h2>Olá, {{ request.user.first_name|default:request.user.username }}!</h2>
-        <p>Bem-vindo(a) à sua área do paciente.</p>
-        <p>Aqui você pode gerenciar suas consultas.</p>
-    </section>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="mensagem">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <section class="acoes">
-
-        <div class="card">
-            <h3>Agendar consulta</h3>
-            <p>Solicite um novo agendamento na unidade de saúde.</p>
-
-            <a href="{% url 'agendar_consulta' %}" class="btn">
-                Agendar agora
-            </a>
+        <div class="logo">
+            <img src="{% static 'img/logo.png' %}" alt="Logo UBS Web">
+            <h1>UBS Web</h1>
         </div>
 
-        <div class="card">
-            <h3>Minhas consultas</h3>
-            <p>Consulte seus agendamentos e acompanhe seus status.</p>
+        <div class="botoes-header">
 
-            <a href="#minhas-consultas" class="btn">
-                Ver consultas
+            <button id="btn-tema" type="button"
+                    aria-label="Alternar tema"
+                    title="Alternar tema">
+            </button>
+
+            <a href="{% url 'logout' %}" class="btn-sair">
+                Sair
             </a>
+
         </div>
 
-    </section>
+    </header>
 
-    <section class="consultas" id="minhas-consultas">
+    <main>
 
-        <h2>Minhas consultas</h2>
+        <!-- BOAS-VINDAS -->
 
-        {% if consultas %}
+        <section class="painel boas-vindas">
 
-            {% for consulta in consultas %}
+            <h2>
+                Olá, {{ request.user.first_name|default:request.user.username }}!
+            </h2>
 
-                <div class="consulta-item">
+            <p>Bem-vindo(a) à sua área do paciente.</p>
+            <p>Aqui você pode gerenciar suas consultas.</p>
 
-                    <div>
-                        <h3>Consulta</h3>
+        </section>
 
-                        <p>
-                            <strong>Data e horário:</strong>
-                            {{ consulta.data_hora|date:"d/m/Y H:i" }}
-                        </p>
+        <!-- MENSAGENS DO SISTEMA -->
 
-                        <p>
-                            <strong>Motivo:</strong>
-                            {{ consulta.motivo }}
-                        </p>
-
-                        {% if consulta.status == 'A' %}
-                            <p class="status agendada">
-                                Status: Agendada
-                            </p>
-                        {% else %}
-                            <p class="status cancelada">
-                                Status: Cancelada
-                            </p>
-                        {% endif %}
-                    </div>
-
-                    {% if consulta.status == 'A' %}
-                        <form method="POST"
-                              action="{% url 'cancelar_consulta' consulta.id %}"
-                              onsubmit="return confirm('Deseja realmente cancelar esta consulta?');">
-
-                            {% csrf_token %}
-
-                            <button type="submit" class="btn btn-cancelar">
-                                Cancelar consulta
-                            </button>
-
-                        </form>
-                    {% endif %}
-
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mensagem">
+                    {{ message }}
                 </div>
-
             {% endfor %}
-
-        {% else %}
-
-            <p class="vazio">
-                Você ainda não possui consultas cadastradas.
-            </p>
-
         {% endif %}
 
-    </section>
+        <!-- OPÇÕES DO PACIENTE -->
 
-</main>
+        <section class="acoes">
+
+            <div class="card">
+
+                <div class="icone">📅</div>
+
+                <h3>Agendar consulta</h3>
+
+                <p>
+                    Solicite um novo agendamento na unidade de saúde.
+                </p>
+
+                <a href="{% url 'agendar_consulta' %}" class="btn">
+                    Agendar agora
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icone">📋</div>
+
+                <h3>Minhas consultas</h3>
+
+                <p>
+                    Consulte seus agendamentos e acompanhe seus status.
+                </p>
+
+                <a href="{% url 'minhas_consultas' %}" class="btn">
+                    Ver consultas
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
 
 </body>
 </html>

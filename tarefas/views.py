@@ -2,22 +2,50 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils import timezone
 
-from .forms import CadastroForms, AgendamentoForm
+from .forms import (
+    CadastroForms,
+    AgendamentoForm,
+    CancelamentoConsultaForm
+)
+
 from .models import Perfil, Consulta
 
+
+# ==========================================
+# VERIFICA SE O USUÁRIO É FUNCIONÁRIO
+# ==========================================
+
+def funcionario_required(view_func):
+    return user_passes_test(
+        lambda usuario: usuario.is_authenticated and usuario.is_staff,
+        login_url='login'
+    )(view_func)
+
+
+# ==========================================
+# PÁGINA INICIAL
+# ==========================================
 
 def index(request):
     return redirect('login')
 
 
+# ==========================================
 # LOGIN
+# ==========================================
+
 def login(request):
 
     if request.user.is_authenticated:
+
+        if request.user.is_staff:
+            return redirect('listar_pacientes')
+
         return redirect('area_paciente')
 
     if request.method == 'POST':
@@ -38,7 +66,9 @@ def login(request):
             if not request.POST.get('lembrar'):
                 request.session.set_expiry(0)
 
-            # DIRECIONA PARA A ÁREA DO PACIENTE
+            if usuario.is_staff:
+                return redirect('listar_pacientes')
+
             return redirect('area_paciente')
 
         messages.error(request, 'E-mail ou senha incorretos.')
@@ -46,30 +76,22 @@ def login(request):
     return render(request, 'tarefas/tarefas.html')
 
 
+# ==========================================
 # LOGOUT
+# ==========================================
+
 def logout(request):
     auth_logout(request)
     return redirect('login')
 
 
-# LISTAR PACIENTES
+# ==========================================
+# CADASTRAR PACIENTES
+# ==========================================
+
 @login_required
-def listar_pacientes(request):
-
-    pacientes = Perfil.objects.select_related('usuario').all()
-
-    return render(
-        request,
-        'tarefas/listar_pacientes.html',
-        {'pacientes': pacientes}
-    )
-
-
-# CADASTRO
+@funcionario_required
 def cadastro(request):
-
-    if request.user.is_authenticated:
-        return redirect('area_paciente')
 
     if request.method == 'POST':
 
@@ -102,22 +124,18 @@ def cadastro(request):
                         cidade=dados['cidade'],
                     )
 
-                # AUTENTICA O USUÁRIO
-                auth_login(request, usuario)
-
                 messages.success(
                     request,
-                    'Cadastro realizado com sucesso! Bem-vindo à UBS Web.'
+                    'Paciente cadastrado com sucesso!'
                 )
 
-                # DIRECIONA PARA A ÁREA DO PACIENTE
-                return redirect('area_paciente')
+                return redirect('listar_pacientes')
 
             except Exception:
-
                 messages.error(
                     request,
-                    'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.'
+                    'Não foi possível concluir o cadastro. '
+                    'Verifique os dados e tente novamente.'
                 )
 
     else:
@@ -130,9 +148,56 @@ def cadastro(request):
     )
 
 
-# ÁREA DO PACIENTE
+# ==========================================
+# LISTAR PACIENTES
+# ==========================================
+
+@login_required
+@funcionario_required
+def listar_pacientes(request):
+
+    pacientes = Perfil.objects.select_related(
+        'usuario'
+    ).all()
+
+    return render(
+        request,
+        'tarefas/listar_pacientes.html',
+        {'pacientes': pacientes}
+    )
+
+
+# ==========================================
+# ÁREA INICIAL DO PACIENTE
+# ==========================================
+
 @login_required
 def area_paciente(request):
+
+    if request.user.is_staff:
+        return redirect('listar_pacientes')
+
+    perfil = get_object_or_404(
+        Perfil,
+        usuario=request.user
+    )
+
+    return render(
+        request,
+        'tarefas/area_paciente.html',
+        {'perfil': perfil}
+    )
+
+
+# ==========================================
+# MINHAS CONSULTAS
+# ==========================================
+
+@login_required
+def minhas_consultas(request):
+
+    if request.user.is_staff:
+        return redirect('listar_pacientes')
 
     perfil = get_object_or_404(
         Perfil,
@@ -145,7 +210,7 @@ def area_paciente(request):
 
     return render(
         request,
-        'tarefas/area_paciente.html',
+        'tarefas/minhas_consultas.html',
         {
             'perfil': perfil,
             'consultas': consultas
@@ -153,9 +218,15 @@ def area_paciente(request):
     )
 
 
-# AGENDAR CONSULTA
+# ==========================================
+# AGENDAR / SOLICITAR CONSULTA
+# ==========================================
+
 @login_required
 def agendar_consulta(request):
+
+    if request.user.is_staff:
+        return redirect('listar_pacientes')
 
     perfil = get_object_or_404(
         Perfil,
@@ -170,14 +241,15 @@ def agendar_consulta(request):
 
             consulta = form.save(commit=False)
             consulta.paciente = perfil
+            consulta.status = 'P'
             consulta.save()
 
             messages.success(
                 request,
-                'Consulta agendada com sucesso!'
+                'Solicitação de consulta enviada com sucesso!'
             )
 
-            return redirect('area_paciente')
+            return redirect('minhas_consultas')
 
     else:
         form = AgendamentoForm()
@@ -189,9 +261,15 @@ def agendar_consulta(request):
     )
 
 
-# CANCELAR CONSULTA
+# ==========================================
+# CANCELAR CONSULTA PELO PACIENTE
+# ==========================================
+
 @login_required
 def cancelar_consulta(request, consulta_id):
+
+    if request.user.is_staff:
+        return redirect('listar_pacientes')
 
     perfil = get_object_or_404(
         Perfil,
@@ -206,17 +284,162 @@ def cancelar_consulta(request, consulta_id):
 
     if request.method == 'POST':
 
-        if consulta.status == 'A':
+        if consulta.status in ['P', 'A']:
 
             consulta.status = 'C'
-
-            consulta.save(
-                update_fields=['status']
+            consulta.justificativa_cancelamento = (
+                'Cancelada pelo próprio paciente.'
             )
+            consulta.cancelada_por = None
+            consulta.cancelada_em = timezone.now()
+
+            consulta.save()
 
             messages.success(
                 request,
                 'Consulta cancelada com sucesso!'
             )
 
-    return redirect('area_paciente')
+    return redirect('minhas_consultas')
+
+
+# ==========================================
+# SOLICITAÇÕES DE CONSULTAS
+# ==========================================
+
+@login_required
+@funcionario_required
+def solicitacoes_consultas(request):
+
+    consultas = Consulta.objects.filter(
+        status='P'
+    ).select_related(
+        'paciente__usuario'
+    ).order_by('data_hora')
+
+    return render(
+        request,
+        'tarefas/solicitacoes_consultas.html',
+        {'consultas': consultas}
+    )
+
+
+# ==========================================
+# CONFIRMAR SOLICITAÇÃO
+# ==========================================
+
+@login_required
+@funcionario_required
+def confirmar_consulta(request, consulta_id):
+
+    consulta = get_object_or_404(
+        Consulta,
+        id=consulta_id,
+        status='P'
+    )
+
+    if request.method == 'POST':
+
+        consulta.status = 'A'
+        consulta.save(update_fields=['status'])
+
+        messages.success(
+            request,
+            'Consulta confirmada com sucesso!'
+        )
+
+    return redirect('solicitacoes_consultas')
+
+
+# ==========================================
+# CONSULTAS AGENDADAS
+# ==========================================
+
+@login_required
+@funcionario_required
+def consultas_agendadas(request):
+
+    consultas = Consulta.objects.filter(
+        status='A'
+    ).select_related(
+        'paciente__usuario'
+    ).order_by('data_hora')
+
+    return render(
+        request,
+        'tarefas/consultas_agendadas.html',
+        {'consultas': consultas}
+    )
+
+
+# ==========================================
+# CANCELAR CONSULTA PELO FUNCIONÁRIO
+# ==========================================
+
+@login_required
+@funcionario_required
+def cancelar_consulta_funcionario(request, consulta_id):
+
+    consulta = get_object_or_404(
+        Consulta,
+        id=consulta_id,
+        status='A'
+    )
+
+    if request.method == 'POST':
+
+        form = CancelamentoConsultaForm(request.POST)
+
+        if form.is_valid():
+
+            consulta.status = 'C'
+
+            consulta.justificativa_cancelamento = (
+                form.cleaned_data['justificativa_cancelamento']
+            )
+
+            consulta.cancelada_por = request.user
+            consulta.cancelada_em = timezone.now()
+
+            consulta.save()
+
+            messages.success(
+                request,
+                'Consulta cancelada e justificativa registrada!'
+            )
+
+            return redirect('consultas_agendadas')
+
+    else:
+        form = CancelamentoConsultaForm()
+
+    return render(
+        request,
+        'tarefas/cancelar_consulta_funcionario.html',
+        {
+            'consulta': consulta,
+            'form': form
+        }
+    )
+
+
+# ==========================================
+# CONSULTAS CANCELADAS
+# ==========================================
+
+@login_required
+@funcionario_required
+def consultas_canceladas(request):
+
+    consultas = Consulta.objects.filter(
+        status='C'
+    ).select_related(
+        'paciente__usuario',
+        'cancelada_por'
+    ).order_by('-cancelada_em')
+
+    return render(
+        request,
+        'tarefas/consultas_canceladas.html',
+        {'consultas': consultas}
+    )
